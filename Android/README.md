@@ -21,9 +21,13 @@
 
 使用首頁右上角的「暗色模式」開關。RCC 會記住你的設定。在 Android 13 以上，內建瀏覽器也會嘗試將管理網頁調暗，實際效果依網頁而異。
 
+## 檢查更新
+
+每次開啟 RCC 或回到 App 時，會在背景向 GitHub 檢查新版；沒有網路也能照常使用路由器管理功能。首頁也可點選「檢查更新」。有新版時可前往 GitHub 下載 APK，再自行覆蓋安裝。
+
 ## 安裝
 
-將 RCC-debug.apk 傳到 Android 手機，再開啟檔案安裝。若系統阻擋安裝，請依手機提示允許目前的檔案管理應用程式安裝此 APK。此 APK 使用偵錯簽署，適合在自己的裝置上試用。
+從 [GitHub Releases](https://github.com/YuNaiAFK/RCC/releases/latest) 下載 RCC-debug.apk 並傳到 Android 手機，再開啟檔案安裝。若系統阻擋安裝，請依手機提示允許目前的檔案管理應用程式安裝此 APK。此 APK 使用偵錯簽署，適合在自己的裝置上試用。
 
 介面參考 [JHenTai](https://github.com/jiangtian616/JHenTai) 的手機版清單設計；RCC 使用自己的程式碼、圖示和路由器操作介面。
 

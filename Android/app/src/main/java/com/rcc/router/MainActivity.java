@@ -44,6 +44,12 @@ public final class MainActivity extends Activity {
     private int muted;
     private LinearLayout root;
     private WebView web;
+    private final java.util.concurrent.ExecutorService updateQueue =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private boolean foreground;
+    private boolean checkingUpdate;
+    private boolean manualUpdate;
+    private String promptedRelease;
     private AddressHistory history;
     private LoginStore logins;
     private String address = "";
@@ -196,6 +202,11 @@ public final class MainActivity extends Activity {
         LinearLayout shortcuts = column();
         add(content, shortcuts, 28);
         renderShortcuts(shortcuts, input, open);
+        Button updates = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        updates.setText("檢查更新");
+        updates.setTextColor(muted);
+        updates.setOnClickListener(v -> checkUpdates(true));
+        add(content, updates, 12);
         content.requestFocus();
     }
 
@@ -519,7 +530,66 @@ public final class MainActivity extends Activity {
         else showHome();
     }
 
+    @Override protected void onStart() {
+        super.onStart();
+        foreground = true;
+        checkUpdates(false);
+    }
+
+    @Override protected void onStop() {
+        foreground = false;
+        manualUpdate = false;
+        super.onStop();
+    }
+
+    private void checkUpdates(boolean manual) {
+        if (manual && !manualUpdate) message("正在檢查更新…");
+        manualUpdate |= manual;
+        if (checkingUpdate) return;
+        checkingUpdate = true;
+        updateQueue.execute(() -> {
+            String tag = null;
+            String current = null;
+            try {
+                current = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                tag = UpdateFeed.latest();
+            } catch (Exception ignored) {
+                // Offline mode never delays opening or managing a router.
+            }
+            String latest = tag;
+            String installed = current;
+            runOnUiThread(() -> {
+                checkingUpdate = false;
+                boolean requested = manualUpdate;
+                manualUpdate = false;
+                if (!foreground || isFinishing() || isDestroyed()) return;
+                if (latest == null || installed == null) {
+                    if (requested) message("無法檢查更新，請確認網路連線後再試。");
+                    return;
+                }
+                if (!ReleaseVersion.newer(latest, installed)) {
+                    if (requested) message("目前已是最新版本。");
+                    return;
+                }
+                if (!requested && latest.equals(promptedRelease)) return;
+                promptedRelease = latest;
+                new AlertDialog.Builder(this).setTitle("有新版本 " + latest)
+                    .setMessage("目前版本：" + installed + "\n可前往 GitHub 下載新版 APK，下載後再手動安裝。")
+                    .setNegativeButton("稍後", null)
+                    .setPositiveButton("前往下載", (d, w) -> {
+                        try {
+                            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                    Uri.parse(UpdateFeed.page(latest))));
+                        } catch (android.content.ActivityNotFoundException ignored) {
+                            message("找不到可開啟 GitHub 的瀏覽器。");
+                        }
+                    }).show();
+            });
+        });
+    }
+
     @Override protected void onDestroy() {
+        updateQueue.shutdownNow();
         closeWeb();
         super.onDestroy();
     }

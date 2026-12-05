@@ -40,7 +40,7 @@ $manifest.DocumentElement.SetAttribute('package', 'com.rcc.router')
 $manualManifest = Join-Path $build 'AndroidManifest.xml'
 $manifest.Save($manualManifest)
 Run $aapt.FullName @('link','-o',$base,'-I',$platformJar.FullName,'--manifest',$manualManifest,
-    '--min-sdk-version','26','--target-sdk-version','35','--version-code','5','--version-name','1.4',$resources)
+    '--min-sdk-version','26','--target-sdk-version','35','--version-code','6','--version-name','1.5',$resources)
 $classFiles = @(Get-ChildItem -LiteralPath $classes -Recurse -File -Filter '*.class' | ForEach-Object FullName)
 Run (Join-Path $tools 'd8.bat') (@('--lib',$platformJar.FullName,'--min-api','26','--output',$build) + $classFiles)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
