@@ -1,38 +1,29 @@
-# RCC for Android
+# RCC Android 建置指南
 
-手機連上路由器的 Wi-Fi → 開啟 RCC → 輸入管理 IP（例如 192.168.1.1）→ 在 App 內的路由器管理頁面輸入管理員帳號與密碼。管理員密碼不一定和 Wi-Fi 密碼相同。
+一般安裝與使用請見 [專案 README](../README.md)。
 
-只輸入 IP 時，RCC 會使用 HTTP。若路由器支援 HTTPS，可輸入完整位址，例如 https://192.168.1.1:8443。無法驗證 HTTPS 憑證時，RCC 會停止連線。登入後可使用的功能由路由器提供。
+## 開發環境
 
-## 用捷徑重新連線
+| 項目 | 版本 |
+| --- | --- |
+| JDK | 17 以上 |
+| Android SDK Platform | 35 |
+| Gradle | 8.9 |
+| Android Gradle Plugin | 8.7.3 |
+| 測試裝置的最低 Android 版本 | Android 8.0（API 26） |
 
-首頁「最近使用」會列出最近十個不同的位址。點選捷徑即可開啟管理頁面；點選旁邊的「改名」可自訂別名，例如「客廳路由器」。設定別名後，捷徑仍會顯示原本的位址。
+## 建置 APK
 
-移除單一捷徑或清空「最近使用」，都不會刪除已儲存的登入資訊。
+使用 Android Studio 開啟 `Android/` 目錄，安裝 Android SDK Platform 35 後同步 Gradle。選擇 **Build → Build Bundle(s) / APK(s) → Build APK(s)**，或在 `Android/` 目錄執行：
 
-## 儲存並填入登入資訊
+~~~shell
+gradle :app:assembleDebug
+~~~
 
-1. 在路由器管理頁面點選「登入資訊」，輸入管理員帳號與密碼，再點選「儲存」。
-2. 下次登入時點選「登入資訊」→「填入網頁」，確認後自行點選網頁上的「登入」。
+產物：`app/build/outputs/apk/debug/app-debug.apk`。這個開發版通常使用 Android Studio 的本機偵錯金鑰，不一定能覆蓋安裝官方 Releases 的 APK。若只是使用 RCC，請從 [Releases](https://github.com/YuNaiAFK/RCC/releases/latest) 下載。
 
-帳號與密碼會加密儲存在這支手機上，並依通訊協定、IP 與連接埠分開。HTTP 頁面會在填入前請你確認。可在「登入資訊」更新或刪除資料。填入功能適用於常見的網頁登入表單；若路由器使用系統驗證對話框或特殊表單，請手動登入。
+## 發佈新版
 
-## 切換亮色與暗色
-
-使用首頁右上角的「暗色模式」開關。RCC 會記住你的設定。在 Android 13 以上，內建瀏覽器也會嘗試將管理網頁調暗，實際效果依網頁而異。
-
-## 檢查更新
-
-每次開啟 RCC 或回到 App 時，會在背景向 GitHub 檢查新版；沒有網路也能照常使用路由器管理功能。首頁也可點選「檢查更新」。有新版時可前往 GitHub 下載 APK，再自行覆蓋安裝。
-
-## 安裝
-
-從 [GitHub Releases](https://github.com/YuNaiAFK/RCC/releases/latest) 下載 RCC-debug.apk 並傳到 Android 手機，再開啟檔案安裝。若系統阻擋安裝，請依手機提示允許目前的檔案管理應用程式安裝此 APK。此 APK 使用偵錯簽署，適合在自己的裝置上試用。
-
-介面參考 [JHenTai](https://github.com/jiangtian616/JHenTai) 的手機版清單設計；RCC 使用自己的程式碼、圖示和路由器操作介面。
-
-## 從原始碼建置
-
-使用 Android Studio 開啟本目錄，安裝 Android SDK Platform 35，並用 JDK 17 以上同步 Gradle。從 **Build → Build Bundle(s) / APK(s) → Build APK(s)** 產生偵錯安裝檔。APK 位於 app/build/outputs/apk/debug/app-debug.apk。也可以使用 Gradle 8.9 執行 gradle :app:assembleDebug。
-
-支援 Android 8.0 以上。
+1. 在 `app/build.gradle` 和 `build-apk.ps1` 同步更新版本名稱與版本代碼。
+2. 用既有發佈金鑰簽署 APK，讓使用者能保留設定並覆蓋安裝。Windows 的 `build-apk.ps1` 會執行地址與版本比較測試、建置 APK 並驗證簽章；`-SdkKit` 指向已解壓縮的 Android SDK Platform 35 與 Windows Build Tools 35.0.0 套件所在目錄，`-DebugKeystore` 指向既有簽署金鑰。不要將金鑰提交到 Git。
+3. 對應提交建立 `v<版本名稱>` 標籤，例如 `v1.5`；在 GitHub 建立正式 Release 並附上名為 `RCC-debug.apk` 的安裝檔。App 只會提示有 APK 附件的正式最新版，不會以 Git 標籤或預發行版當作更新。
