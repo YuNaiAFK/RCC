@@ -48,6 +48,13 @@ public final class MainActivity extends Activity {
     private LoginStore logins;
     private String address = "";
 
+    @Override protected void attachBaseContext(Context base) {
+        android.content.res.Configuration config =
+                new android.content.res.Configuration(base.getResources().getConfiguration());
+        config.setLocale(java.util.Locale.TAIWAN);
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
+
     @Override public void onCreate(Bundle state) {
         dark = appearance().getBoolean(DARK_MODE, false);
         setTheme(dark ? android.R.style.Theme_Material_NoActionBar
@@ -141,8 +148,8 @@ public final class MainActivity extends Activity {
         header.addView(theme, new LinearLayout.LayoutParams(-2, -2));
         add(content, header, 0);
         add(content, label("路由器", 30, ink, true), 14);
-        add(content, label("打开局域网内的路由器管理页。", 15, muted, false), 12);
-        TextView prompt = label("路由器 IP 地址", 15, ink, true);
+        add(content, label("開啟區域網路中的路由器管理頁面。", 15, muted, false), 12);
+        TextView prompt = label("路由器 IP 位址", 15, ink, true);
         EditText input = new EditText(this);
         input.setId(View.generateViewId());
         prompt.setLabelFor(input.getId());
@@ -161,9 +168,9 @@ public final class MainActivity extends Activity {
         });
         input.setText(address);
         add(content, input, 4);
-        add(content, label("使用 HTTPS 时，请在 IP 前加 https://。", 14, ink, false), 8);
+        add(content, label("使用 HTTPS 時，請在 IP 前加上 https://。", 14, ink, false), 8);
         Button open = new Button(this);
-        open.setText("打开管理页");
+        open.setText("開啟管理頁面");
         open.setTextColor(dark ? 0xff382354 : Color.WHITE);
         open.setBackground(roundedAction(accent, 22));
         open.setMinHeight(dp(52));
@@ -177,7 +184,7 @@ public final class MainActivity extends Activity {
                         .hideSoftInputFromWindow(input.getWindowToken(), 0);
                 showRouter(router);
             } catch (IllegalArgumentException ex) {
-                input.setError("请输入有效的 IP 地址");
+                input.setError("請輸入有效的 IP 位址");
                 input.requestFocus();
             }
         });
@@ -211,7 +218,7 @@ public final class MainActivity extends Activity {
             clear.setTextColor(accent);
             clear.setOnClickListener(v ->
                 new AlertDialog.Builder(this).setTitle("清空最近使用？")
-                    .setMessage("会移除快捷按钮和别名，不会删除已保存的登录信息。")
+                    .setMessage("將移除捷徑和別名，但不會刪除已儲存的登入資訊。")
                     .setNegativeButton("取消", null)
                     .setPositiveButton("清空", (d, w) -> {
                         history.clear();
@@ -221,7 +228,7 @@ public final class MainActivity extends Activity {
         }
         add(list, heading, 0);
         if (entries.length() == 0) {
-            add(list, label("打开管理页后，这里会出现路由器快捷按钮。", 14, muted, false), 10);
+            add(list, label("開啟管理頁面後，這裡會顯示路由器捷徑。", 14, muted, false), 10);
             return;
         }
         for (int i = 0; i < entries.length(); i++) {
@@ -247,7 +254,7 @@ public final class MainActivity extends Activity {
             Button edit = new Button(this, null, android.R.attr.borderlessButtonStyle);
             edit.setText("改名");
             edit.setTextColor(accent);
-            edit.setContentDescription("修改 " + (alias.isEmpty() ? endpoint : alias) + " 的别名");
+            edit.setContentDescription("修改 " + (alias.isEmpty() ? endpoint : alias) + " 的別名");
             edit.setMinimumWidth(dp(64));
             edit.setOnClickListener(v -> editAlias(endpoint, () -> renderShortcuts(list, input, open)));
             row.addView(edit);
@@ -260,23 +267,23 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(24), 0, dp(24), 0);
         EditText name = new EditText(this);
         name.setSingleLine(true);
-        name.setHint("例如：客厅路由器");
+        name.setHint("例如：客廳路由器");
         name.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(32) });
         name.setText(history.alias(endpoint));
         name.setSelection(name.length());
         content.addView(name);
-        new AlertDialog.Builder(this).setTitle("路由器别名")
-            .setMessage(endpoint + "\n留空则只显示地址。")
+        new AlertDialog.Builder(this).setTitle("路由器別名")
+            .setMessage(endpoint + "\n留空時只顯示位址。")
             .setView(content).setNegativeButton("取消", null)
-            .setNeutralButton("移除快捷按钮", (d, w) ->
-                new AlertDialog.Builder(this).setTitle("移除此快捷按钮？")
-                    .setMessage("已保存的登录信息不会删除。")
+            .setNeutralButton("移除捷徑", (d, w) ->
+                new AlertDialog.Builder(this).setTitle("移除此捷徑？")
+                    .setMessage("不會刪除已儲存的登入資訊。")
                     .setNegativeButton("取消", null)
                     .setPositiveButton("移除", (confirm, which) -> {
                         history.remove(endpoint);
                         refresh.run();
                     }).show())
-            .setPositiveButton("保存", (d, w) -> {
+            .setPositiveButton("儲存", (d, w) -> {
                 history.setAlias(endpoint, name.getText().toString().trim());
                 refresh.run();
             }).show();
@@ -289,7 +296,7 @@ public final class MainActivity extends Activity {
         bar.setPadding(dp(8), 0, dp(8), 0);
         root.addView(bar);
         Button back = new Button(this);
-        back.setText("更换 IP");
+        back.setText("更換 IP");
         back.setOnClickListener(v -> showHome());
         bar.addView(back);
         TextView target = label(router.getRawAuthority(), 15, ink, true);
@@ -298,10 +305,10 @@ public final class MainActivity extends Activity {
         target.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         bar.addView(target, new LinearLayout.LayoutParams(0, -2, 1));
         Button refresh = new Button(this);
-        refresh.setText("重试");
+        refresh.setText("重試");
         bar.addView(refresh);
         Button login = new Button(this);
-        login.setText("登录信息");
+        login.setText("登入資訊");
         login.setOnClickListener(v -> loginOptions(router));
         bar.addView(login);
         TextView status = label("", 14, ink, false);
@@ -324,19 +331,19 @@ public final class MainActivity extends Activity {
                 Uri url = req.getUrl();
                 boolean allowed = ("http".equals(url.getScheme()) || "https".equals(url.getScheme()))
                     && sameHost(router.getHost(), url.getHost());
-                if (!allowed && req.isForMainFrame()) notice(status, "已拦截跳转：目标不是输入的路由器 IP。");
+                if (!allowed && req.isForMainFrame()) notice(status, "已阻擋重新導向：目的地不是你輸入的路由器 IP。");
                 return !allowed;
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError error) {
                 if (req.isForMainFrame() && status.getVisibility() != View.VISIBLE)
-                    notice(status, "连接失败。请检查 Wi-Fi、IP 和 HTTP/HTTPS 设置。");
+                    notice(status, "連線失敗。請檢查 Wi-Fi、IP 和 HTTP／HTTPS 設定。");
             }
 
             @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 handler.cancel();
                 if (sameHost(router.getHost(), Uri.parse(error.getUrl()).getHost()))
-                    notice(status, "HTTPS 证书无法验证，连接已停止。");
+                    notice(status, "無法驗證 HTTPS 憑證，已停止連線。");
             }
 
             @Override public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler,
@@ -370,22 +377,22 @@ public final class MainActivity extends Activity {
             editLogin(origin);
             return;
         }
-        new AlertDialog.Builder(this).setTitle("已保存登录信息").setMessage(origin)
-            .setPositiveButton("填入网页", (d, w) -> {
+        new AlertDialog.Builder(this).setTitle("已儲存登入資訊").setMessage(origin)
+            .setPositiveButton("填入網頁", (d, w) -> {
                 if (origin.startsWith("http://")) {
-                    new AlertDialog.Builder(this).setTitle("在 HTTP 页面填入？")
-                        .setMessage("HTTP 不加密。请确认这是可信局域网中的路由器。")
+                    new AlertDialog.Builder(this).setTitle("要在 HTTP 頁面填入嗎？")
+                        .setMessage("HTTP 不會加密傳輸。請確認這是可信任的區域網路中的路由器。")
                         .setNegativeButton("取消", null)
                         .setPositiveButton("填入", (dd, ww) -> fillForm(origin)).show();
                 } else fillForm(origin);
             })
             .setNeutralButton("更新", (d, w) -> editLogin(origin))
-            .setNegativeButton("删除", (d, w) ->
-                new AlertDialog.Builder(this).setTitle("删除此地址的登录信息？")
+            .setNegativeButton("刪除", (d, w) ->
+                new AlertDialog.Builder(this).setTitle("刪除此位址的登入資訊？")
                     .setMessage(origin).setNegativeButton("取消", null)
-                    .setPositiveButton("删除", (confirm, which) -> {
+                    .setPositiveButton("刪除", (confirm, which) -> {
                         logins.remove(origin);
-                        message("已删除登录信息");
+                        message("已刪除登入資訊");
                     }).show())
             .show();
     }
@@ -397,7 +404,7 @@ public final class MainActivity extends Activity {
         EditText user = new EditText(this);
         user.setSingleLine();
         user.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        user.setHint("管理用户名");
+        user.setHint("管理員帳號");
         user.setSaveEnabled(false);
         if (logins.has(origin)) {
             try { user.setText(logins.read(origin)[0]); }
@@ -407,25 +414,25 @@ public final class MainActivity extends Activity {
         EditText password = new EditText(this);
         password.setSingleLine();
         password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        password.setHint("管理密码");
+        password.setHint("管理員密碼");
         password.setSaveEnabled(false);
         fields.addView(password);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("保存登录信息")
-            .setMessage(origin + "\n账号和密码只加密保存在这台手机。")
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("儲存登入資訊")
+            .setMessage(origin + "\n帳號和密碼會加密儲存，只留在這支手機上。")
             .setView(fields).setNegativeButton("取消", null)
-            .setPositiveButton("保存", null).create();
+            .setPositiveButton("儲存", null).create();
         if (dialog.getWindow() != null)
             dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            if (user.length() == 0) { user.setError("请输入用户名"); return; }
-            if (password.length() == 0) { password.setError("请输入密码"); return; }
+            if (user.length() == 0) { user.setError("請輸入帳號"); return; }
+            if (password.length() == 0) { password.setError("請輸入密碼"); return; }
             try {
                 logins.save(origin, user.getText().toString(), password.getText().toString());
                 password.getText().clear();
                 dialog.dismiss();
-                message("已保存，下次可从「登录信息」填入");
+                message("已儲存，下次可從「登入資訊」填入");
             } catch (Exception ignored) {
-                message("无法加密保存，请稍后重试");
+                message("無法加密儲存，請稍後再試");
             }
         }));
         dialog.show();
@@ -436,7 +443,7 @@ public final class MainActivity extends Activity {
         if (page == null) return;
         String[] login;
         try { login = logins.read(origin); }
-        catch (Exception ignored) { message("无法读取，请重新保存登录信息"); return; }
+        catch (Exception ignored) { message("無法讀取，請重新儲存登入資訊"); return; }
         // Recheck the active document at execution time, including after redirects.
         String script = "(function(o,u,p){"
             + "if(this.location.origin!==o)return 'origin';"
@@ -458,9 +465,9 @@ public final class MainActivity extends Activity {
             + "," + JSONObject.quote(login[1]) + ")";
         page.evaluateJavascript(script, result -> {
             if (page != web) return;
-            if ("\"ok\"".equals(result)) message("已填入，请确认后点击网页上的登录");
-            else if ("\"origin\"".equals(result)) message("网页或表单地址不匹配，未填入");
-            else message("未找到可填入的登录表单");
+            if ("\"ok\"".equals(result)) message("已填入，請確認後點選網頁上的「登入」");
+            else if ("\"origin\"".equals(result)) message("網頁或表單的位址不符，未填入");
+            else message("找不到可填入的登入表單");
         });
     }
 
@@ -483,17 +490,17 @@ public final class MainActivity extends Activity {
         fields.setPadding(dp(24), 0, dp(24), 0);
         EditText user = new EditText(this);
         user.setSingleLine();
-        user.setHint("管理用户名");
+        user.setHint("管理員帳號");
         fields.addView(user);
         EditText password = new EditText(this);
         password.setSingleLine();
         password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        password.setHint("管理密码");
+        password.setHint("管理員密碼");
         fields.addView(password);
         fields.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        new AlertDialog.Builder(this).setTitle("登录 " + host)
+        new AlertDialog.Builder(this).setTitle("登入 " + host)
             .setView(fields).setNegativeButton("取消", (d, w) -> handler.cancel())
-            .setPositiveButton("登录", (d, w) -> handler.proceed(
+            .setPositiveButton("登入", (d, w) -> handler.proceed(
                 user.getText().toString(), password.getText().toString()))
             .setOnCancelListener(d -> handler.cancel()).show();
     }

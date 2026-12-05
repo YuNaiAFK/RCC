@@ -41,6 +41,6 @@ final class RouterAddress {
     }
 
     private static IllegalArgumentException invalid() {
-        return new IllegalArgumentException("无效的 IP 地址");
+        return new IllegalArgumentException("無效的 IP 位址");
     }
 }
